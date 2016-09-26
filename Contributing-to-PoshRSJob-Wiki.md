@@ -1,6 +1,6 @@
 If you are interested to contributing to the PoshRSJob wiki, feel free to add or update the pages to help others better understand how to use this module as well as showing off what it can do. 
 
-This is my current TODO list for the wiki (feel free to add anything that I am missing):
+This is my current **TODO** list for the wiki (feel free to add anything that I am missing):
 
 * About_PoshRSJob - Description on what PoshRSJob is about
 * Command Definitions - Showing off each command with their parameters, example, etc...
