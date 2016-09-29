@@ -12,6 +12,9 @@
     the overhead of PSJobs. This allows for the throttling of RSJobs as they are being process. Variables 
     can be shared between runspaces using a synchronized collection and the locking of collections is recommnended.
 
+**It is important that you do not use "ForEach" when handling data going into Start-RSJob as doing so**
+**will create a new runspacepool for each item and impact its ability to throttle the RSJobs.**
+
     Support for all versions of PowerShell with the exception of V1 is supported in PoshRSJob.
 
     All elements of PSJobs are supported to include $Using: and legacy parameters such as ArgumentList.
