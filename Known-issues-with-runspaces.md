@@ -52,7 +52,7 @@ Source                      : System.Management.Automation
 HResult                     : -2146233087
 ```
 
-## $PSCmdlet.ShouldProcess() does not return any value
+## $PSCmdlet.ShouldProcess() does not return any output
 
 Functions which have SupportsShouldProcess will work as normal, however, the What If: output which would normally be output to screen by $PSCmdlet.ShouldProcess() outputs nothing with an RSJob. This is because it doesn't write to any normal streams that are accessible within jobs.
 
