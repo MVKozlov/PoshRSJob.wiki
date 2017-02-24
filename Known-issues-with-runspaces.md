@@ -1,4 +1,4 @@
-# Exception calling "BeginInvoke"
+## Exception calling "BeginInvoke"
 
 Some built-in types have additional ScriptProperty objects added by PowerShell. A good example is the [guid] type which has a Guid ScriptProperty of {$this.ToString()}. Normally you could define an argument like:
 
@@ -12,7 +12,7 @@ This is only a problem in the parameter definition for functions and not elsewhe
 
 If you do not do this, or you do it similarly elsewhere, you will receive an occasional exception on jobs with a message about BeginInvoke, and this can be very difficult to track down.
 
-# Exception calling "EndInvoke" with "1" argument(s): "You cannot call a method on a null-valued expression."
+## Exception calling "EndInvoke" with "1" argument(s): "You cannot call a method on a null-valued expression."
 
 If you see this error message, check your code for a Write-Output, Write-Host, Write-Error, which are being passed a $null argument.
 
@@ -52,7 +52,7 @@ Source                      : System.Management.Automation
 HResult                     : -2146233087
 ```
 
-# $PSCmdlet.ShouldProcess() does not return any value
+## $PSCmdlet.ShouldProcess() does not return any value
 
 Functions which have SupportsShouldProcess will work as normal, however, the What If: output which would normally be output to screen by $PSCmdlet.ShouldProcess() outputs nothing with an RSJob. This is because it doesn't write to any normal streams that are accessible within jobs.
 
