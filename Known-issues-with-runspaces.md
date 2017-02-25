@@ -1,28 +1,31 @@
 ## Exception calling "BeginInvoke"
 
-Some built-in types have additional ScriptProperty objects added by PowerShell. A good example is the [guid] type which has a Guid ScriptProperty of {$this.ToString()}. Normally you could define an argument like:
+Some built-in types have additional ScriptProperty objects added by PowerShell. A good example is the [guid] type which has a Guid ScriptProperty of {$this.ToString()}. Normally you could define a function parameter in the param() block like:
 
-  $MyParameter = [guid]::NewGuid().Guid
+  ....
+  $MyParameter = [guid]::NewGuid().Guid,
+  ...
 
-However, under heavy load, it's possible that at the time of object instantiation and the script running, PowerShell has not yet decorated the object with its ScriptProperty yet. So the proper alternate method is to access the property you want directly (the one built into the object):
+However under heavy concurrent load it appears that there is a very small delay to initialising ScriptProperty methods such as this, which will result in random BeginInvoke errors in PoshRSJob.
+
+Excellent workarounds are to directly access the underlying object property rather than going through a ScriptProperty (i.e. using .ToString()).
 
   $MyParameter = [guid]::NewGuid().ToString()
 
-This is only a problem in the parameter definition for functions and not elsewhere.
-
-If you do not do this, or you do it similarly elsewhere, you will receive an occasional exception on jobs with a message about BeginInvoke, and this can be very difficult to track down.
+You could also defer that initialisation until your begin {} block. This is only a problem in the parameter definition for functions and never anywhere else.
 
 ## Exception calling "EndInvoke" with "1" argument(s): "You cannot call a method on a null-valued expression."
 
 If you see this error message, check your code for a Write-Output, Write-Host, Write-Error, which are being passed a $null argument.
 
 For example:
+
 ```
 $something = $null # Unexpectedly
 Write-Output $something
 ```
 
-While this has no effect outside of PoshRSJob, in this case it will trigger the above error. A fuller exception is as below:
+While this has no effect outside of PoshRSJob, under heavy concurrent load runspaces will occasionally fail with an error when this occurs. The reason for that is unknown. A fuller exception context is provided below:
 
 ```
 ErrorRecord                 : Exception calling "EndInvoke" with "1" argument(s): "You cannot call a method on a null-valued expression."
@@ -54,5 +57,6 @@ HResult                     : -2146233087
 
 ## $PSCmdlet.ShouldProcess() does not return any output
 
-Functions which have SupportsShouldProcess will work as normal, however, the What If: output which would normally be output to screen by $PSCmdlet.ShouldProcess() outputs nothing with an RSJob. This is because it doesn't write to any normal streams that are accessible within jobs.
+Functions which have SupportsShouldProcess will work as normal however the What If: output which would normally be output to screen by $PSCmdlet.ShouldProcess() outputs nothing in an RSJob. This is because it's not written to a normal stream and is instead handled in a special way by PowerShell with no known way to interact with it.
 
+As a workaround you could use your own function that outputs to normal streams, or, potentially force override $PSCmdlet.ShouldProcess with your own wrapper ScriptMethod (though this would be cumbersome).
