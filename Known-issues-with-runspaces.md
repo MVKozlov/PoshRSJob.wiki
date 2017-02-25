@@ -2,15 +2,17 @@
 
 Some built-in types have additional ScriptProperty objects added by PowerShell. A good example is the [guid] type which has a Guid ScriptProperty of {$this.ToString()}. Normally you could define a function parameter in the param() block like:
 
-  ....
-  $MyParameter = [guid]::NewGuid().Guid,
-  ...
+```
+    $MyParameter = [guid]::NewGuid().Guid,
+```
 
 However under heavy concurrent load it appears that there is a very small delay to initialising ScriptProperty methods such as this, which will result in random BeginInvoke errors in PoshRSJob.
 
 Excellent workarounds are to directly access the underlying object property rather than going through a ScriptProperty (i.e. using .ToString()).
 
+```
   $MyParameter = [guid]::NewGuid().ToString()
+```
 
 You could also defer that initialisation until your begin {} block. This is only a problem in the parameter definition for functions and never anywhere else.
 
