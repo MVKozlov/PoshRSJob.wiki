@@ -96,9 +96,10 @@ And finally there are several calling cases (I count `$Inputobject` as +1 to `-A
 `Start-RSJob` analyzes input and deside should it insert `$_` variable in `param()` of `$Scriptblock` or not
 
 I build mode/parameter table below to illustrate changes.
- - `Inp` table column === `$InputObject`
+ - **`Inp`** table column === `$InputObject`
+ - `$par1 .. $par10` === `$par1,$par2,$par3,$par4,$par5,$par6,$par7,$par8,$par9,$par10`
  - **Mode** column - show like `Start-RSJob` deal with recived parameters
- - **Ignore** mode should be in rows (looks like there is no input object), but I show it in column like other modes for better comparison. just not see into *Inp* column
+ - **Ignore** mode should be in rows (looks like there is no input object), but I show it in column like other modes for better comparison. Just imagine that *Inp* column empty when look at **Ignore** column
  - **AsArgument** and **AsPipeline** have the same output, thus combined in one column
  - `_:111` means that `$_` variable inserted in `param()` and its value - 111
  - `x0` means there isn't unnamed arguments inside scriptblock (`$args.Count = 0`)
@@ -112,11 +113,11 @@ I build mode/parameter table below to illustrate changes.
    + $args.Count = 2
    + $args[0] = 'a'
    + $args[1] = array with values 'b','c'
- - Changes are emphasized
+ - Changed behaviour is _emphasized_
  
 Now `Start-RSJob` insert `$_` if `$ArgumentList.Count != Param().Count`. Like this:
 
-| Param()           | Inp | ArgwmentList                       | Ignore                           | AsArgument / AsPipeline                     | AsIterator |
+| Param()           | Inp | ArgumentList                       | Ignore                           | AsArgument / AsPipeline                     | AsIterator |
 |-------------------|-----|------------------------------------|----------------------------------|---------------------------------------------|-----------:|
 | ()                | -   | -                                  | x0                               | \_:                                         | *\_:[]*
 | ()                | 111 | -                                  | -                                | \_:111                                      | *the*
@@ -142,7 +143,7 @@ The only caveat here - the case:
 `$null | Foreach-Object { Start-RSJob $ScriptBlock }` will work like  
 `Start-RSJob $ScriptBlock` - i.e. without arguments at all.
 
-| Param()           | Inp | ArgwmentList                       | Ignore                             | AsArgument / AsPipeline                     | AsIterator |
+| Param()           | Inp | ArgumentList                       | Ignore                             | AsArgument / AsPipeline                     | AsIterator |
 |-------------------|-----|------------------------------------|------------------------------------|---------------------------------------------|------------|
 | ()                | -   | -                                  | x0                                 | \_:                                         | _same_
 | ()                | 111 | -                                  | -                                  | \_:111                                      | _same_
@@ -166,7 +167,7 @@ The only caveat here - the case:
 ---
 In general, if we sum up, and exclude [\[double array\]] fix, the changes will be:
 
-| Param()           | Inp | ArgwmentList                       | Old Ignore                     | New  Ignore                            | Old AsArgument                            | New AsArgument      |
+| Param()           | Inp | ArgumentList                       | Old Ignore                     | New  Ignore                            | Old AsArgument                            | New AsArgument      |
 |-------------------|-----|------------------------------------|--------------------------------|----------------------------------------|-------------------------------------------|---------------------|
 | ()                | 111 | 11                                 | \_:11                          | x1:11                                  | x2:111:11                                 | \_:111; x1:11
 | ()                | 111 | [11,12,13]                         | \_:[11,12,13]                  | x1:[11,12,13]                          | x2:111:[11,12,13]                         | \_:111; x1:[11,12,13]
@@ -180,6 +181,6 @@ In general, if we sum up, and exclude [\[double array\]] fix, the changes will b
 | ($par1,$par2)     | 111 | [11,12,13], [21,22,23], [31,32,33]             | \_:[11,12,13]; par1:[21,22,23]; par2:[31,32,33]                  | par1:[11,12,13]; par2:[21,22,23]; x1:[31,32,33]
 | ($par1 .. $par10) | 111 | [11,12,13], [21,22,23], [31,32,33], [41,42,43] | \_:[11,12,13]; par1:[21,22,23]; par2:[31,32,33]; par3:[41,42,43] | par1:[11,12,13]; par2:[21,22,23]; par3:[31,32,33]; par4:[41,42,43] | \_:111; par1:[11,12,13]; par2:[21,22,23]; par3:[31,32,33]; par4:[41,42,43] | par1:111; par2:[11,12,13]; par3:[21,22,23]; par4:[31,32,33]; par5:[41,42,43]
 
-so... new **Ignore** never insert `$_` (as it sould I think) and other **As**Modes insert `$_` when there is not enough `param()` to hold all passed `$arguments`
+so... new **Ignore** never insert `$_` (as it should I think) and other **As**Modes insert `$_` when there is not enough `param()` to hold all passed `arguments`
 
 >###### ...huh, where is my beer... :-)
